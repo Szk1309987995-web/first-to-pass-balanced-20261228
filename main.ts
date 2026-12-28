@@ -22,10 +22,18 @@ const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
 const inputFiles = fs.readdirSync(inputDir);
-if (inputFiles.length !== 1) {
-  throw new Error(`expected exactly one file in ${inputDir}, found ${inputFiles.length}`);
+// Prefer a file ending in ".in" when one exists; otherwise fall back to
+// the single file when there is exactly one; throw only when there is no
+// usable input file at all (e.g. an empty directory).
+const inFiles = inputFiles.filter((f) => f.endsWith(".in"));
+let inputName;
+if (inFiles.length > 0) {
+  inputName = inFiles[0];
+} else if (inputFiles.length === 1) {
+  inputName = inputFiles[0];
+} else {
+  throw new Error(`expected an input file in ${inputDir}, found ${inputFiles.length} files and none ending in .in`);
 }
-const inputName = inputFiles[0];
 const id = inputName.endsWith(".in") ? inputName.slice(0, -3) : inputName;
 const inputPath = path.join(inputDir, inputName);
 const outputPath = path.join(outputDir, `${id}.out`);
